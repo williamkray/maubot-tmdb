@@ -11,6 +11,8 @@ class Connection():
         result = requests.get(self.base_url + 'configuration', params = self.get_apikey()).json()
         self.base_url_poster = result['images']['base_url'] + result['images']['poster_sizes'][0]
         self.valid = False
+        
+        self.language = 'de'
 
     def get_apikey(self):
         return { 'api_key' : self.api_key }
@@ -18,10 +20,13 @@ class Connection():
     def request(self, request_uri):
         url = self.base_url + request_uri
         payload = self.get_apikey()
-        payload['language'] = 'de'
+        payload['language'] = self.language
         result = requests.get(url, params=payload)
         self.valid = True
         return result
+
+    def set_language(self, language):
+        self.language = language
 
     def get_image_binary(self):
         return requests.get(self.poster_url).content
@@ -35,7 +40,7 @@ class Movie(Connection):
     def search_title(self, title):
         url = self.base_url+ 'search/movie'
         payload = self.get_apikey()
-        payload['language'] = 'de'
+        payload['language'] = self.language
         payload['query'] = title
         result = requests.get(url, params=payload)
         json = result.json()
