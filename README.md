@@ -5,3 +5,5 @@ A [maubot](https://github.com/maubot/maubot) to get information about movies fro
 Use `!movie-id <tmdb id>` to get movie detail for <tmdb-id>.
 
 Use `!movie-search <title>` to get movie detail based on the given <title>.
+
+Use `!movie-language <language>` to your prefered language.
