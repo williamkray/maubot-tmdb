@@ -6,4 +6,4 @@ Use `!movie-id <tmdb id>` to get movie detail for tmdb-id.
 
 Use `!movie-search <title>` to get movie detail based on the given title.
 
-Use `!movie-language <language>` to your prefered language.
+Use `!movie-language <language>` to set your prefered language.
