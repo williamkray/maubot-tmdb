@@ -2,6 +2,9 @@
 import unittest
 from tmdb.tmdb_api import Movie
 from tmdb.tmdb import TmdbBot
+from tmdb.database import Database
+from sqlalchemy import create_engine
+
 
 class TestTmdbMethods(unittest.TestCase):
     ### TMDB API
@@ -42,6 +45,14 @@ class TestTmdbMethods(unittest.TestCase):
                            <p>Ein Yuppie [...]</p>
                            <p>Acting: Edward Norton, Brad Pitt, Helena Bonham Carter</p>
                            <p>taken from www.themoviedb.org</p>""")
+
+    def test_database_language(self):
+        engine = create_engine('sqlite:///test.db', echo = True)
+        db = Database(engine)
+        db.set_language('@testuser:example.com', 'de')
+        self.assertEqual(str(db.get_language('@testuser:example.com')), 'de')
+        db.set_language('@testuser:example.com', 'en')
+        self.assertEqual(str(db.get_language('@testuser:example.com')), 'en')
 
 if __name__ == '__main__':
     unittest.main()
