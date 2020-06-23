@@ -57,32 +57,42 @@ class TmdbBot(Plugin):
     async def start(self) -> None:
         await super().start()
         self.db = Database(self.database)
-        
-    async def send_movie_info(self, evt: MessageEvent, movie) -> None:
-        mxc_uri = await self.client.upload_media(data=movie.get_image_binary())
-        text_message = f'{movie.title}'
-        if len(movie.overview) > 200:
-            three_dotts = " [...]"
-        else:
-            three_dotts = ""
-        cast = "Acting: "
-        for actor in movie.cast[:3]:
-            cast+= f'{actor}, '
-        cast = cast[:-2]
-        html_message = f"""<p><b>{escape(movie.title)}</b></p>
-        <p>{escape(movie.overview)[:200]}{three_dotts}</p>
-        <p>{cast}</p>
-        <p>taken from www.themoviedb.org</p>"""
+
+    async def send_html_message(self, text_message, html_message) -> None:
         content = TextMessageEventContent(
             msgtype=MessageType.TEXT, format=Format.HTML,
             body=f"{text_message}",
             formatted_body=f"{html_message}")
         await evt.respond(content)
+
+    async def send_image(self, title, image) -> None:
+        mxc_uri = await self.client.upload_media(image)
         content = MediaMessageEventContent(
             msgtype=MessageType.IMAGE,
-            body=f"Image {movie.title}",
+            body=f"Image {title}",
             url=f"{mxc_uri}")
         await evt.respond(content)
+
+    def construct_html_message(self, movie, overview_length = 200, cast_length = 3) -> str:
+        if len(movie.overview) > overview_length:
+            three_dotts = " [...]"
+        else:
+            three_dotts = ""
+
+        cast = "Acting: "
+        for actor in movie.cast[:cast_length]:
+            cast+= f'{actor}, '
+        cast = cast[:-2]
+        html_message = f"""<p><b>{escape(movie.title)}</b></p>
+                           <p>{escape(movie.overview)[:overview_length]}{three_dotts}</p>
+                           <p>{cast}</p>
+                           <p>taken from www.themoviedb.org</p>"""
+        return html_message
+
+    async def send_movie_info(self, evt: MessageEvent, movie) -> None:
+        html_message = self.construct_html_message(movie)
+        await self.send_html_message(f'{movie.title}', html_message)
+        await self.send_image(movie.title, movie.get_image_binary())
 
 
     @command.new("movie-id", help="Movie lookup by id")
