@@ -41,7 +41,7 @@ class TestTmdbMethods(unittest.TestCase):
         tmdb = TmdbBot("","" ,"" ,"" ,"" ,"" ,"" ,"" ,"" )
         movie.query_details('550')
         message = tmdb.construct_html_message(movie, overview_length = 10)
-        self.assertEqual(message, """<p><b>Fight Club</b></p>
+        self.assertEqual(message, """<p><a href="https://www.themoviedb.org/movie/550"><b>Fight Club</b></a></p>
                            <p>Ein Yuppie [...]</p>
                            <p>Acting: Edward Norton, Brad Pitt, Helena Bonham Carter</p>
                            <p>taken from www.themoviedb.org</p>""")

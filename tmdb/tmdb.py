@@ -56,7 +56,7 @@ class TmdbBot(Plugin):
         for actor in movie.cast[:cast_length]:
             cast+= f'{actor}, '
         cast = cast[:-2]
-        html_message = f"""<p><b>{escape(movie.title)}</b></p>
+        html_message = f"""<p><a href="{movie.web_url}"><b>{escape(movie.title)}</b></a></p>
                            <p>{escape(movie.overview)[:overview_length]}{three_dotts}</p>
                            <p>{cast}</p>
                            <p>taken from www.themoviedb.org</p>"""
