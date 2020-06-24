@@ -38,12 +38,11 @@ class TmdbApi():
     def get_apikey(self):
         return { 'api_key' : self.api_key }
 
-    def request(self, request_uri, payload : dict = {}):
-        url = self.base_url + request_uri
-        _payload = self.get_apikey()
-        _payload['language'] = self.language
-        _payload.update(payload)
-        result = requests.get(url, params=_payload)
+    def request(self, request_uri, params : dict = {}):
+        url = self.base_url + request_uri.lstrip('/')
+        params.update(self.get_apikey())
+        params.update({ 'language' : self.language })
+        result = requests.get(url, params=params)
         self.valid = True
         return result
 
@@ -60,15 +59,11 @@ class TmdbApi():
 class Movie(TmdbApi):
     def __init__(self):
         super().__init__()
-        self.load_parameters()
-        pass
         
     def search_title(self, title):
-        url = self.base_url+ 'search/movie'
-        payload = self.get_apikey()
-        payload['language'] = self.language
+        payload = {}
         payload['query'] = title
-        result = requests.get(url, params=payload)
+        result = self.request('search/movie', params=payload)
         json = result.json()
         if json['total_results'] > 0:
             movie_id = json['results'][0]['id']
@@ -93,4 +88,37 @@ class Movie(TmdbApi):
     
     def get_cast(self, amount):
         return self.cast[:amount]
+
+
+class TvShow(TmdbApi):
+    def __init__(self):
+        super().__init__()
         
+    def search_title(self, title):
+        payload = {}
+        payload['query'] = title
+        result = self.request('/search/tv', params=payload)
+        json = result.json()
+        if json['total_results'] > 0:
+            movie_id = json['results'][0]['id']
+            self.query_details(movie_id)
+            return movie_id
+
+    def query_details(self, id):
+        data = self.request('tv/' + str(id)).json()
+        self.title = data['name']
+        self.id = data['id']
+        self.poster_url = self.base_url_poster + data['poster_path']
+        self.overview = data['overview']
+        self.web_url = 'https://www.themoviedb.org/tv/' + str(self.id)
+        self.vote_average = str(data['vote_average'])
+        self.query_cast()
+     
+    def query_cast(self):
+        data = self.request('tv/'+str(self.id)+'/credits').json()
+        self.cast = []
+        for actor in data['cast']:
+            self.cast.append(actor['name'])
+    
+    def get_cast(self, amount):
+        return self.cast[:amount]

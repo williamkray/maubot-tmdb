@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import unittest
-from tmdb.tmdb_api import Movie
+from tmdb.tmdb_api import Movie, TvShow
 from tmdb.tmdb import TmdbBot
 from tmdb.database import Database
 from sqlalchemy import create_engine
@@ -53,6 +53,34 @@ class TestTmdbMethods(unittest.TestCase):
         self.assertEqual(str(db.get_language('@testuser:example.com')), 'de')
         db.set_language('@testuser:example.com', 'en')
         self.assertEqual(str(db.get_language('@testuser:example.com')), 'en')
+
+    def test_id_lookup(self):
+        movie = Movie()
+        movie.query_details('2108')
+        self.assertEqual('The Breakfast Club', movie.title)
+
+    def test_search_fails(self):
+        movie = Movie()
+        id = movie.search_title('Breakfast Club 2019')
+        self.assertEqual(id, None)
+        self.assertEqual(None, movie.title)
+        
+    # TV Shows   
+    def test_search_tvshow(self):
+        movie = TvShow()
+        id = movie.search_title('The Flash')
+        self.assertEqual(id, 60735)
+
+    def test_tv_title(self):
+        movie = TvShow()
+        movie.search_title('The Flash')
+        self.assertEqual('The Flash', movie.title)
+
+    def test_cast(self):
+        movie = TvShow()
+        movie.search_title('The Flash')
+        self.assertEqual('Grant Gustin', movie.cast[0])
+        self.assertEqual('Carlos Valdes', movie.cast[2])
 
 if __name__ == '__main__':
     unittest.main()
