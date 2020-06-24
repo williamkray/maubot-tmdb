@@ -44,7 +44,7 @@ class TestTmdbMethods(unittest.TestCase):
         self.assertEqual(message, """<p><a href="https://www.themoviedb.org/movie/550"><b>Fight Club</b></a></p>
                            <p>Ein Yuppie [...]</p>
                            <p>Acting: Edward Norton, Brad Pitt, Helena Bonham Carter</p>
-                           <p>taken from www.themoviedb.org</p>""")
+                           <p>Taken from www.themoviedb.org</p>""")
 
     def test_database_language(self):
         engine = create_engine('sqlite:///test.db', echo = True)
