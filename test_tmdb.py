@@ -64,7 +64,23 @@ class TestTmdbMethods(unittest.TestCase):
         id = movie.search_title('Breakfast Club 2019')
         self.assertEqual(id, None)
         self.assertEqual(None, movie.title)
-        
+
+    def test_search_year(self):
+        movie = Movie()
+        id = movie.search_title('Dune')
+        self.assertEqual(id, 841)
+        id = movie.search_title('Dune', 2020)
+        self.assertEqual(id, 438631)
+
+    def test_split_year(self):
+        tmdb = TmdbBot("","" ,"" ,"" ,"" ,"" ,"" ,"" ,"" )
+        title, year = tmdb.split_title_year('Dune')
+        self.assertEqual('Dune', title)
+        self.assertEqual(None, year)
+        title, year = tmdb.split_title_year('Dune y:2020 ')
+        self.assertEqual('Dune', title)
+        self.assertEqual(2020, year)
+
     # TV Shows   
     def test_search_tvshow(self):
         movie = TvShow()

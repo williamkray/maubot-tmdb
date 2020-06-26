@@ -14,6 +14,7 @@ You should have received a copy of the GNU Affero General  Public License
 along with tmdb-bot.  If not, see <https://www.gnu.org/licenses/>.
 '''
 from html import escape
+import re
 
 from mautrix.types import TextMessageEventContent, MediaMessageEventContent, MessageType, Format, RelatesTo, RelationType
 
@@ -62,6 +63,14 @@ class TmdbBot(Plugin):
                            <p>Taken from www.themoviedb.org</p>"""
         return html_message
 
+    def split_title_year(self, message : str) -> (str, int):
+        m = re.search(r'^(.*) (y:\d\d\d\d)', message)
+        if m:
+            title = m.group(1)
+            year = int(m.group(2)[2:])
+            return (title, year)
+        return (message, None)
+
     async def send_movie_info(self, evt: MessageEvent, movie) -> None:
         html_message = self.construct_html_message(movie)
         await self.send_html_message(evt, f'{movie.title}', html_message)
@@ -86,7 +95,8 @@ class TmdbBot(Plugin):
         language = self.db.get_language(evt.sender)
         if language:
             movie.set_language(language)
-        movie.search_title(message)
+        title, year = self.split_title_year(message)
+        movie.search_title(title, year)
         if movie.valid:
             await self.send_movie_info(evt, movie)
         else:

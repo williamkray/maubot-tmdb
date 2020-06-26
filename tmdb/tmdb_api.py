@@ -60,9 +60,11 @@ class Movie(TmdbApi):
     def __init__(self):
         super().__init__()
         
-    def search_title(self, title):
+    def search_title(self, title : str, year: int = None) -> int:
         payload = {}
         payload['query'] = title
+        if year:
+            payload['year'] = year
         result = self.request('search/movie', params=payload)
         json = result.json()
         if json['total_results'] > 0:
