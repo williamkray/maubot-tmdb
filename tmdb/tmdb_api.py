@@ -15,9 +15,18 @@ along with tmdb-bot.  If not, see <https://www.gnu.org/licenses/>.
 '''
 import requests
 
-class Connection():
+class TmdbApi():
     def __init__(self):
         self.load_parameters()
+        self.title = None
+        self.id = None
+        self.poster_url = None
+        self.overview = None
+        self.web_url = None
+        self.vote_average = None
+        self.language = 'de'
+
+        self.valid = False
         
     def load_parameters(self):
         self.api_key = '51d75c00dc1502dc894b7773ec3e7a15'
@@ -25,18 +34,15 @@ class Connection():
         self.base_url = "https://api.themoviedb.org/3/"
         result = requests.get(self.base_url + 'configuration', params = self.get_apikey()).json()
         self.base_url_poster = result['images']['base_url'] + result['images']['poster_sizes'][0]
-        self.valid = False
-        
-        self.language = 'de'
 
     def get_apikey(self):
         return { 'api_key' : self.api_key }
 
-    def request(self, request_uri):
-        url = self.base_url + request_uri
-        payload = self.get_apikey()
-        payload['language'] = self.language
-        result = requests.get(url, params=payload)
+    def request(self, request_uri, params : dict = {}):
+        url = self.base_url + request_uri.lstrip('/')
+        params.update(self.get_apikey())
+        params.update({ 'language' : self.language })
+        result = requests.get(url, params=params)
         self.valid = True
         return result
 
@@ -44,20 +50,22 @@ class Connection():
         self.language = language
 
     def get_image_binary(self):
-        return requests.get(self.poster_url).content
+        if self.poster_url:
+            return requests.get(self.poster_url).content
+        else:
+            return None
 
 
-class Movie(Connection):
+class Movie(TmdbApi):
     def __init__(self):
-        self.load_parameters()
-        pass
+        super().__init__()
         
-    def search_title(self, title):
-        url = self.base_url+ 'search/movie'
-        payload = self.get_apikey()
-        payload['language'] = self.language
+    def search_title(self, title : str, year: int = None) -> int:
+        payload = {}
         payload['query'] = title
-        result = requests.get(url, params=payload)
+        if year:
+            payload['year'] = year
+        result = self.request('search/movie', params=payload)
         json = result.json()
         if json['total_results'] > 0:
             movie_id = json['results'][0]['id']
@@ -82,4 +90,37 @@ class Movie(Connection):
     
     def get_cast(self, amount):
         return self.cast[:amount]
+
+
+class TvShow(TmdbApi):
+    def __init__(self):
+        super().__init__()
         
+    def search_title(self, title):
+        payload = {}
+        payload['query'] = title
+        result = self.request('/search/tv', params=payload)
+        json = result.json()
+        if json['total_results'] > 0:
+            movie_id = json['results'][0]['id']
+            self.query_details(movie_id)
+            return movie_id
+
+    def query_details(self, id):
+        data = self.request('tv/' + str(id)).json()
+        self.title = data['name']
+        self.id = data['id']
+        self.poster_url = self.base_url_poster + data['poster_path']
+        self.overview = data['overview']
+        self.web_url = 'https://www.themoviedb.org/tv/' + str(self.id)
+        self.vote_average = str(data['vote_average'])
+        self.query_cast()
+     
+    def query_cast(self):
+        data = self.request('tv/'+str(self.id)+'/credits').json()
+        self.cast = []
+        for actor in data['cast']:
+            self.cast.append(actor['name'])
+    
+    def get_cast(self, amount):
+        return self.cast[:amount]
