@@ -2,6 +2,8 @@
 A [maubot](https://github.com/maubot/maubot) to get information about movies from [TheMovieDB.org](https://www.themoviedb.org/).
 
 ## Usage
+Use `!movie-help` to get help about the bot usage.
+
 Use `!movie-id {tmdb id}` to get movie detail for tmdb-id.
 
 Use `!movie-search {title} [y:{release year}]` to get movie detail based on the given title. 
