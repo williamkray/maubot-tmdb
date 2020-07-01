@@ -14,3 +14,6 @@ Use `!tvshow-search {title}` to get detail about a tv show based on the given ti
 
 ## Discussion
 Matrix room: [#tmdb-bot:matrix.sarkasti.eu](https://matrix.to/#/#tmdb-bot:matrix.sarkasti.eu)
+
+## Avator
+Avatar icons was made by [Freepik](https://www.flaticon.com/authors/freepik) from [www.flaticon.com](https://www.flaticon.com/)
