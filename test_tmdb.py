@@ -95,7 +95,7 @@ class TestTmdbMethods(unittest.TestCase):
     def test_cast(self):
         movie = TvShow()
         movie.search_title('The Flash')
-        self.assertEqual('Grant Gustin', movie.cast[0])
+        self.assertEqual('Tom Cavanagh', movie.cast[0])
         self.assertEqual('Carlos Valdes', movie.cast[2])
 
 if __name__ == '__main__':
