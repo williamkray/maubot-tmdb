@@ -206,5 +206,7 @@ class TmdbBot(Plugin):
                         await self.send_notice(evt, 'Syntax wrong:  !tmdb id {movie|tvshow} {tmdb id}')
                 else:
                     await self.send_notice(evt, 'Syntax wrong:  !tmdb id {movie|tvshow} {tmdb id}')
+            else:
+                await self.send_help(evt)
         else:
-            await self.send_notice(evt, 'Command unknown!')
+            await self.send_help(evt)
