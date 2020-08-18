@@ -24,7 +24,7 @@ class TmdbApi():
         self.overview = None
         self.web_url = None
         self.vote_average = None
-        self.language = 'de'
+        self.language = 'en'
 
         self.valid = False
         
