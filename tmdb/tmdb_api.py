@@ -34,6 +34,7 @@ class TmdbApi():
         self.base_url = "https://api.themoviedb.org/3/"
         result = requests.get(self.base_url + 'configuration', params = self.get_apikey()).json()
         self.base_url_poster = result['images']['base_url'] + result['images']['poster_sizes'][0]
+        self.poster_sizes = result['images']['poster_sizes']
 
     def get_apikey(self):
         return { 'api_key' : self.api_key }
@@ -54,6 +55,13 @@ class TmdbApi():
             return requests.get(self.poster_url).content
         else:
             return None
+            
+    def set_poster_size(self, size):
+        for x in self.poster_sizes:
+            if x == size:
+                self.base_url_poster = result['images']['base_url'] + x
+                return x
+        return None
 
 
 class Movie(TmdbApi):

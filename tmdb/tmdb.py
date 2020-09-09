@@ -147,7 +147,18 @@ class TmdbBot(Plugin):
         content = TextMessageEventContent(
         msgtype=MessageType.NOTICE, format=Format.HTML,
         body=f"Language set to {message}!")
-        await evt.respond(content)        
+        await evt.respond(content)
+
+    async def poster_size(self, evt: MessageEvent, message: str = None) -> None:
+        movie = Movie()
+        if message:
+            size = movie.set_poster_size(message)
+        else:
+        self.db.set_language(evt.sender, message)
+        content = TextMessageEventContent(
+        msgtype=MessageType.NOTICE, format=Format.HTML,
+        body=f"Language set to {message}!")
+        await evt.respond(content)
 
     @command.new("movie-language", help="Set language for lookup")
     @command.argument("message", pass_raw=True, required=True)
@@ -191,6 +202,8 @@ class TmdbBot(Plugin):
                 await self.movie_search(evt, parameters)
             elif command.lower() == 'language':
                 await self.movie_language(evt, parameters)
+            elif command.lower() == 'poster_size':
+                await self.poster_size(evt, parameters)
             elif command.lower() == 'tvshow':
                 await self.tvshow_search(evt, parameters)
             elif command.lower() == 'id':

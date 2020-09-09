@@ -26,7 +26,7 @@ class TestTmdbMethods(unittest.TestCase):
     def test_overview(self):
         movie = Movie()
         movie.search_title('Breakfast Club')
-        description = 'Samstag morgen in einer amerikanischen High-School'
+        description = 'Five high school students from different walks of'
         self.assertEqual(description, movie.overview[:len(description)])
         
     def test_change_language(self):
@@ -42,7 +42,7 @@ class TestTmdbMethods(unittest.TestCase):
         movie.query_details('550')
         message = tmdb.construct_html_message(movie, overview_length = 10)
         self.assertEqual(message, """<p><a href="https://www.themoviedb.org/movie/550"><b>Fight Club</b></a></p>
-                           <p>Ein Yuppie [...]</p>
+                           <p>A ticking- [...]</p>
                            <p>Acting: Edward Norton, Brad Pitt, Helena Bonham Carter</p>
                            <p>Taken from www.themoviedb.org</p>""")
 
@@ -80,6 +80,13 @@ class TestTmdbMethods(unittest.TestCase):
         title, year = tmdb.split_title_year('Dune y:2020 ')
         self.assertEqual('Dune', title)
         self.assertEqual(2020, year)
+        
+    def test_set_poster_size(self):
+        movie = Movie()
+        size = movie.set_poster_size("w500")
+        self.assertEqual(size, "w500")
+        size = movie.set_poster_size("w666")
+        self.assertEqual(size, None)
 
     # TV Shows   
     def test_search_tvshow(self):
@@ -95,7 +102,7 @@ class TestTmdbMethods(unittest.TestCase):
     def test_cast(self):
         movie = TvShow()
         movie.search_title('The Flash')
-        self.assertEqual('Grant Gustin', movie.cast[0])
+        self.assertEqual('Tom Cavanagh', movie.cast[0])
         self.assertEqual('Carlos Valdes', movie.cast[2])
 
 if __name__ == '__main__':
