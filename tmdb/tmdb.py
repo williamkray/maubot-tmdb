@@ -65,7 +65,7 @@ class TmdbBot(Plugin):
         html = """<p>Use <b>!tmdb id movie {tmdb id}</b> to get movie detail for tmdb-id.</p>
                   <p>Use <b>!tmdb movie {title} [y:{release year}]</b> to get movie detail based on the given title.</p>
                   <p>Use <b>!tmdb language {language}</b> to set your prefered language.</p>
-                  <p>Use <b>!tmdb poster_size {size}</b> to set your prefered poster size. With empty {size} all available sizes are listed.</p>
+                  <p>Use <b>!tmdb poster_size [{size}]</b> to set your prefered poster size. With empty {size} all available sizes are listed.</p>
                   <p>Use <b>!tmdb tvshow {title}</b> to get detail about a tv show based on the given title.</p>"""
         content = TextMessageEventContent(
             msgtype=MessageType.TEXT, format=Format.HTML,

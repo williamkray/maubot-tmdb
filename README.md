@@ -10,6 +10,8 @@ Use `!tmdb movie {title} [y:{release year}]` to get movie detail based on the gi
 
 Use `!tmdb language {language}` to set your prefered language.
 
+Use `!tmdb poster_size [{size}]` to set your prefered poster size. With empty {size} all available sizes are listed.
+
 Use `!tmdb tvshow {title}` to get detail about a tv show based on the given title.
 
 ## Discussion
