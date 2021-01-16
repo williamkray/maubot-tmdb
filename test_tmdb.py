@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import unittest
 from tmdb.tmdb_api import Movie, TvShow
-from tmdb.tmdb import TmdbBot
+from tmdb.tmdb import TmdbBot, MessageConstructor
 from tmdb.database import Database
 from sqlalchemy import create_engine
 
@@ -40,7 +40,9 @@ class TestTmdbMethods(unittest.TestCase):
         movie = Movie()
         tmdb = TmdbBot("","" ,"" ,"" ,"" ,"" ,"" ,"" ,"" )
         movie.query_details('550')
-        message = tmdb.construct_html_message(movie, overview_length = 10)
+        constructor = MessageConstructor(movie)
+        constructor.overview_length = 10
+        message = constructor.construct_html_message()
         self.assertEqual(message, """<p><a href="https://www.themoviedb.org/movie/550"><b>Fight Club</b></a></p>
                            <p>A ticking- [...]</p>
                            <p>Acting: Edward Norton, Brad Pitt, Helena Bonham Carter</p>
@@ -68,9 +70,9 @@ class TestTmdbMethods(unittest.TestCase):
     def test_search_year(self):
         movie = Movie()
         id = movie.search_title('Dune')
-        self.assertEqual(id, 841)
-        id = movie.search_title('Dune', 2020)
         self.assertEqual(id, 438631)
+        id = movie.search_title('Dune', 1984)
+        self.assertEqual(id, 841)
 
     def test_split_year(self):
         tmdb = TmdbBot("","" ,"" ,"" ,"" ,"" ,"" ,"" ,"" )

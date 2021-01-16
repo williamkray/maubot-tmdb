@@ -24,6 +24,32 @@ from maubot.handlers import command
 from tmdb.tmdb_api import TmdbApi, Movie, TvShow
 from tmdb.database import Database
 
+class MessageConstructor():
+    def __init__(self, movie : TmdbApi):
+        self.movie = movie
+        self.overview_length = 200
+        self.cast_length = 3
+    
+    def three_dotts(self):
+        if len(self.movie.overview) > self.overview_length:
+            return " [...]"
+        else:
+            return ""
+
+    def cast(self):
+        cast = "Acting: "
+        for actor in self.movie.cast[:self.cast_length]:
+            cast+= f'{actor}, '
+        return cast[:-2]
+
+    
+    def construct_html_message(self) -> str:
+        html_message = f"""<p><a href="{self.movie.web_url}"><b>{escape(self.movie.title)}</b></a></p>
+                           <p>{escape(self.movie.overview)[:self.overview_length]}{self.three_dotts()}</p>
+                           <p>{self.cast()}</p>
+                           <p>Taken from www.themoviedb.org</p>"""
+        return html_message
+
 
 class TmdbBot(Plugin):
     db: Database
@@ -81,22 +107,6 @@ class TmdbBot(Plugin):
             url=f"{mxc_uri}")
         await evt.respond(content)
 
-    def construct_html_message(self, movie, overview_length = 200, cast_length = 3) -> str:
-        if len(movie.overview) > overview_length:
-            three_dotts = " [...]"
-        else:
-            three_dotts = ""
-
-        cast = "Acting: "
-        for actor in movie.cast[:cast_length]:
-            cast+= f'{actor}, '
-        cast = cast[:-2]
-        html_message = f"""<p><a href="{movie.web_url}"><b>{escape(movie.title)}</b></a></p>
-                           <p>{escape(movie.overview)[:overview_length]}{three_dotts}</p>
-                           <p>{cast}</p>
-                           <p>Taken from www.themoviedb.org</p>"""
-        return html_message
-
     def split_title_year(self, message : str) -> (str, int):
         m = re.search(r'^(.*) (y:\d\d\d\d)', message)
         if m:
@@ -116,7 +126,8 @@ class TmdbBot(Plugin):
             movie.set_poster_size(size)
 
     async def send_movie_info(self, evt: MessageEvent, movie) -> None:
-        html_message = self.construct_html_message(movie)
+        constructor = MessageConstructor(movie)
+        html_message = constructor.construct_html_message()
         await self.send_html_message(evt, f'{movie.title}', html_message)
         await self.send_image(evt, movie.title, movie.get_image_binary())
 
