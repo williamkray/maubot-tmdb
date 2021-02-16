@@ -67,9 +67,9 @@ class TestTmdbMethods(unittest.TestCase):
 
     def test_search_year(self):
         movie = Movie()
-        id = movie.search_title('Dune')
+        id = movie.search_title('Dune', 1984)
         self.assertEqual(id, 841)
-        id = movie.search_title('Dune', 2020)
+        id = movie.search_title('Dune')
         self.assertEqual(id, 438631)
 
     def test_split_year(self):
@@ -105,6 +105,11 @@ class TestTmdbMethods(unittest.TestCase):
         movie.search_title('The Flash')
         #self.assertEqual('Tom Cavanagh', movie.cast[0])
         self.assertEqual('Carlos Valdes', movie.cast[2])
+        
+    def test_poster_path(self):
+        movie = Movie()
+        id = movie.search_title('Dune')
+        self.assertEqual(movie.poster_url, "http://image.tmdb.org/t/p/w92/9HNZTw2D3cM1yA08FF5SeWEO9eX.jpg")
 
 if __name__ == '__main__':
     unittest.main()
