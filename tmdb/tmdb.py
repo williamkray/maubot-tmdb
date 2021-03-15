@@ -101,14 +101,13 @@ class TmdbBot(Plugin):
 
     async def send_image(self, evt: MessageEvent, title, image) -> None:
         if image:
-            mxc_uri = await self.client.upload_media(image, mime_type='image/jpg')
+            mxc_uri = await self.client.upload_media(image)
             content = MediaMessageEventContent(
                 msgtype=MessageType.IMAGE,
                 body=f"Image {title}",
                 url=f"{mxc_uri}",
                 info=ImageInfo(mimetype='image/jpg'))
             await evt.respond(content)
-            #await self.client.send_image(evt.room_id, url=mxc_uri, info=ImageInfo(mimetype='image/jpg'))
 
     def split_title_year(self, message : str) -> (str, int):
         m = re.search(r'^(.*) (y:\d\d\d\d)', message)
