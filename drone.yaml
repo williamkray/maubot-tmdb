@@ -1,10 +1,18 @@
-kind: pipeline
-type: docker
-name: default
+pipeline:
+    unittest:
+        image: python
+        commands:
+            - pip install -r requirements.txt
+            - python3 test_tmdb.py
 
-steps:
-- name: test
-  image: python
-  commands:
-  - pip install -r requirements.txt
-  - python3 test_tmdb.py
+    build:
+        image: alpine
+        commands:
+            - apk add zip
+            - ./create_release.sh ${DRONE_COMMIT_SHA:0:8}
+            - ls *.mbp
+            
+    upload:
+        image: uploader
+        project: tmdb-bot
+        artifact: lomion.tmdb.${DRONE_COMMIT_SHA:0:8}.mbp
