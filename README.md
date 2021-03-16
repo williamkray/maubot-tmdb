@@ -6,7 +6,9 @@ Use `!tmdb help` to get help about the bot usage.
 
 Use `!tmdb id movie {tmdb id}` to get movie detail for tmdb-id.
 
-Use `!tmdb movie {title} [y:{release year}]` to get movie detail based on the given title. 
+Use `!tmdb movie {title} [y:{release year}]` to get movie detail based on the given title.
+
+Use `!tmdb popular` to get most popular movies.
 
 Use `!tmdb language {language}` to set your prefered language.
 
