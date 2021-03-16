@@ -24,12 +24,13 @@ from maubot.handlers import command
 from tmdb.tmdb_api import TmdbApi, Movie, TvShow
 from tmdb.database import Database
 
+
 class MessageConstructor():
-    def __init__(self, movie : TmdbApi):
+    def __init__(self, movie: TmdbApi):
         self.movie = movie
         self.overview_length = 200
         self.cast_length = 3
-    
+
     def three_dotts(self):
         if len(self.movie.overview) > self.overview_length:
             return " [...]"
@@ -39,10 +40,9 @@ class MessageConstructor():
     def cast(self):
         cast = "Acting: "
         for actor in self.movie.cast[:self.cast_length]:
-            cast+= f'{actor}, '
+            cast += f'{actor}, '
         return cast[:-2]
 
-    
     def construct_html_message(self) -> str:
         html_message = f"""<p><a href="{self.movie.web_url}"><b>{escape(self.movie.title)}</b></a></p>
                            <p>{escape(self.movie.overview)[:self.overview_length]}{self.three_dotts()}</p>
@@ -83,10 +83,10 @@ class TmdbBot(Plugin):
 
     async def send_notice(self, evt: MessageEvent, message: str = "") -> None:
         content = TextMessageEventContent(
-        msgtype=MessageType.NOTICE, format=Format.HTML,
-        body=message)
+            msgtype=MessageType.NOTICE, format=Format.HTML,
+            body=message)
         await evt.respond(content)
-        
+
     async def send_help(self, evt: MessageEvent) -> None:
         html = """<p>Use <b>!tmdb id movie {tmdb id}</b> to get movie detail for tmdb-id.</p>
                   <p>Use <b>!tmdb movie {title} [y:{release year}]</b> to get movie detail based on the given title.</p>
@@ -109,7 +109,7 @@ class TmdbBot(Plugin):
                 info=ImageInfo(mimetype='image/jpg'))
             await evt.respond(content)
 
-    def split_title_year(self, message : str) -> (str, int):
+    def split_title_year(self, message: str) -> (str, int):
         m = re.search(r'^(.*) (y:\d\d\d\d)', message)
         if m:
             title = m.group(1)
@@ -117,12 +117,12 @@ class TmdbBot(Plugin):
             return (title, year)
         return (message, None)
 
-    def set_language(self, evt: MessageEvent, movie : TmdbApi):
+    def set_language(self, evt: MessageEvent, movie: TmdbApi):
         language = self.db.get_language(evt.sender)
         if language:
             movie.set_language(language)
 
-    def poster_size(self, evt: MessageEvent, movie : TmdbApi):
+    def poster_size(self, evt: MessageEvent, movie: TmdbApi):
         size = self.db.get_poster_size(evt.sender)
         if size:
             movie.set_poster_size(size)
@@ -159,8 +159,8 @@ class TmdbBot(Plugin):
             await self.send_movie_info(evt, movie)
         else:
             content = TextMessageEventContent(
-            msgtype=MessageType.NOTICE, format=Format.HTML,
-            body=f"No movie found!")
+                msgtype=MessageType.NOTICE, format=Format.HTML,
+                body=f"No movie found!")
             await evt.respond(content)
 
     @command.new("movie-search", help="Movie lookup by Title")
@@ -171,8 +171,8 @@ class TmdbBot(Plugin):
     async def movie_language(self, evt: MessageEvent, message: str = "") -> None:
         self.db.set_language(evt.sender, message)
         content = TextMessageEventContent(
-        msgtype=MessageType.NOTICE, format=Format.HTML,
-        body=f"Language set to {message}!")
+            msgtype=MessageType.NOTICE, format=Format.HTML,
+            body=f"Language set to {message}!")
         await evt.respond(content)
 
     async def set_poster_size(self, evt: MessageEvent, message: str = None) -> None:

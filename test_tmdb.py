@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 
 
 class TestTmdbMethods(unittest.TestCase):
-    ### TMDB API
+    # TMDB API
     def test_search_item(self):
         movie = Movie()
         id = movie.search_title('Breakfast Club')
@@ -16,19 +16,19 @@ class TestTmdbMethods(unittest.TestCase):
     def test_cast(self):
         movie = Movie()
         movie.search_title('Breakfast Club')
-        self.assertEqual('Anthony Michael Hall', movie.cast[0])
-        
+        self.assertEqual('Emilio Estevez', movie.cast[0])
+
     def test_title(self):
         movie = Movie()
         movie.search_title('Breakfast Club')
         self.assertEqual('The Breakfast Club', movie.title)
-        
+
     def test_overview(self):
         movie = Movie()
         movie.search_title('Breakfast Club')
         description = 'Five high school students from different walks of'
         self.assertEqual(description, movie.overview[:len(description)])
-        
+
     def test_change_language(self):
         movie = Movie()
         movie.set_language('en')
@@ -38,7 +38,6 @@ class TestTmdbMethods(unittest.TestCase):
 
     def test_html_construction(self):
         movie = Movie()
-        tmdb = TmdbBot("","" ,"" ,"" ,"" ,"" ,"" ,"" ,"" )
         movie.query_details('550')
         constructor = MessageConstructor(movie)
         constructor.overview_length = 10
@@ -49,7 +48,7 @@ class TestTmdbMethods(unittest.TestCase):
                            <p>Taken from www.themoviedb.org</p>""")
 
     def test_database_language(self):
-        engine = create_engine('sqlite:///test.db', echo = True)
+        engine = create_engine('sqlite:///test.db', echo=True)
         db = Database(engine)
         db.set_language('@testuser:example.com', 'de')
         self.assertEqual(str(db.get_language('@testuser:example.com')), 'de')
@@ -75,14 +74,14 @@ class TestTmdbMethods(unittest.TestCase):
         self.assertEqual(id, 841)
 
     def test_split_year(self):
-        tmdb = TmdbBot("","" ,"" ,"" ,"" ,"" ,"" ,"" ,"" )
+        tmdb = TmdbBot("", "", "", "", "", "", "", "", "")
         title, year = tmdb.split_title_year('Dune')
         self.assertEqual('Dune', title)
         self.assertEqual(None, year)
         title, year = tmdb.split_title_year('Dune y:2020 ')
         self.assertEqual('Dune', title)
         self.assertEqual(2020, year)
-        
+
     def test_set_poster_size(self):
         movie = Movie()
         size = movie.set_poster_size("w500")
@@ -91,7 +90,7 @@ class TestTmdbMethods(unittest.TestCase):
         size = movie.set_poster_size("w666")
         self.assertEqual(size, None)
 
-    # TV Shows   
+    # TV Shows
     def test_search_tvshow(self):
         movie = TvShow()
         id = movie.search_title('The Flash')
@@ -102,16 +101,16 @@ class TestTmdbMethods(unittest.TestCase):
         movie.search_title('The Flash')
         self.assertEqual('The Flash', movie.title)
 
-    def test_cast(self):
+    def test_cast_2(self):
         movie = TvShow()
         movie.search_title('The Flash')
-        #self.assertEqual('Tom Cavanagh', movie.cast[0])
         self.assertEqual('Danielle Panabaker', movie.cast[2])
-        
+
     def test_poster_path(self):
         movie = Movie()
-        id = movie.search_title('Dune')
+        movie.search_title('Dune')
         self.assertEqual(movie.poster_url, "http://image.tmdb.org/t/p/w92/9HNZTw2D3cM1yA08FF5SeWEO9eX.jpg")
+
 
 if __name__ == '__main__':
     unittest.main()

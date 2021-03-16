@@ -3,14 +3,15 @@ pipeline:
         image: python
         commands:
             - pip install -r requirements.txt
+            - pip install flake8
             - python3 test_tmdb.py
+            - flake8 --ignore=E501
 
     build:
         image: alpine
         commands:
             - apk add zip
             - ./create_release.sh ${DRONE_COMMIT_SHA:0:8}
-            - ls *.mbp
             
     upload:
         image: uploader
