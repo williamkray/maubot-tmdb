@@ -21,7 +21,7 @@ from mautrix.types import TextMessageEventContent, MediaMessageEventContent, Mes
 from maubot import Plugin, MessageEvent
 from maubot.handlers import command
 
-from tmdb.tmdb_api import TmdbApi, Movie, TvShow
+from tmdb.tmdb_api import TmdbApi, Movie, TvShow, MoviePopular
 from tmdb.database import Database
 
 
@@ -74,7 +74,7 @@ class TmdbBot(Plugin):
 #        <p>{cast}</p>
 #        <p>taken from www.themoviedb.org</p>"""
 
-    async def send_html_message(self, evt: MessageEvent, text_message, html_message) -> None:
+    async def send_html_message(self, evt: MessageEvent, text_message: str, html_message: str) -> None:
         content = TextMessageEventContent(
             msgtype=MessageType.TEXT, format=Format.HTML,
             body=f"{text_message}",
@@ -90,6 +90,7 @@ class TmdbBot(Plugin):
     async def send_help(self, evt: MessageEvent) -> None:
         html = """<p>Use <b>!tmdb id movie {tmdb id}</b> to get movie detail for tmdb-id.</p>
                   <p>Use <b>!tmdb movie {title} [y:{release year}]</b> to get movie detail based on the given title.</p>
+                  <p>Use <b>!tmdb popular</b> to get most popular movies.</p>
                   <p>Use <b>!tmdb language {language}</b> to set your prefered language.</p>
                   <p>Use <b>!tmdb poster_size [{size}]</b> to set your prefered poster size. With empty {size} all available sizes are listed.</p>
                   <p>Use <b>!tmdb tvshow {title}</b> to get detail about a tv show based on the given title.</p>"""
@@ -147,21 +148,13 @@ class TmdbBot(Plugin):
     async def command_movie_id(self, evt: MessageEvent, message: str = "") -> None:
         await self.movie_id(evt, message)
 
-    async def movie_search(self, evt: MessageEvent, message: str = "") -> None:
-        movie = Movie()
-        self.poster_size(evt, movie)
+    async def movie_popular(self, evt: MessageEvent, message: str = "") -> None:
+        popular = MoviePopular()
         language = self.db.get_language(evt.sender)
         if language:
-            movie.set_language(language)
-        title, year = self.split_title_year(message)
-        movie.search_title(title, year)
-        if movie.valid:
-            await self.send_movie_info(evt, movie)
-        else:
-            content = TextMessageEventContent(
-                msgtype=MessageType.NOTICE, format=Format.HTML,
-                body="No movie found!")
-            await evt.respond(content)
+            popular.set_language(language)
+        length = 5
+        await self.send_html_message(evt, popular.getListText(length), popular.getListHtml(length))
 
     @command.new("movie-search", help="Movie lookup by Title")
     @command.argument("message", pass_raw=True, required=True)
@@ -220,6 +213,22 @@ class TmdbBot(Plugin):
     async def command_tvshow_search(self, evt: MessageEvent, message: str = "") -> None:
         await self.tvshow_search(evt, message)
 
+    async def movie_search(self, evt: MessageEvent, message: str = "") -> None:
+        movie = Movie()
+        self.poster_size(evt, movie)
+        language = self.db.get_language(evt.sender)
+        if language:
+            movie.set_language(language)
+        title, year = self.split_title_year(message)
+        movie.search_title(title, year)
+        if movie.valid:
+            await self.send_movie_info(evt, movie)
+        else:
+            content = TextMessageEventContent(
+                msgtype=MessageType.NOTICE, format=Format.HTML,
+                body="No movie found!")
+            await evt.respond(content)
+
     @command.new("tmdb", help="TMDB Bot")
     @command.argument("message", pass_raw=True, required=True)
     async def command_dispatcher(self, evt: MessageEvent, message: str = "") -> None:
@@ -231,6 +240,8 @@ class TmdbBot(Plugin):
                 await self.send_help(evt)
             elif command.lower() == 'movie':
                 await self.movie_search(evt, parameters)
+            elif command.lower() == 'popular':
+                await self.movie_popular(evt, parameters)
             elif command.lower() == 'language':
                 await self.movie_language(evt, parameters)
             elif command.lower() == 'poster_size':

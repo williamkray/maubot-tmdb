@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 import unittest
 import requests
+from html import escape
 from tmdb.tmdb_api import Movie, TvShow, MoviePopular
 from tmdb.tmdb import TmdbBot, MessageConstructor
 from tmdb.database import Database
 from sqlalchemy import create_engine
 
+
 def apiRequests(command):
     api_key = '51d75c00dc1502dc894b7773ec3e7a15'
     base_url = "https://api.themoviedb.org/3/"
     url = base_url + command.lstrip('/')
-    params={'api_key': api_key}
+    params = {'api_key': api_key}
     params.update({'language': 'en'})
     return requests.get(url, params=params).json()
 
@@ -124,6 +126,29 @@ class TestTmdbMethods(unittest.TestCase):
         results = apiRequests('/movie/popular')
         list = MoviePopular()
         self.assertEqual(list.query(), results['total_results'])
+
+    def test_movie_popular_id(self):
+        results = apiRequests('/movie/popular')
+        list = MoviePopular()
+        list.query()
+        self.assertEqual(list.list[2]['id'], results['results'][2]['id'])
+
+    def test_movie_popular_html(self):
+        results = apiRequests('/movie/popular')
+        list = MoviePopular()
+        list.query()
+        test_result = escape(results['results'][-1]['title'])
+        tested = list.getListHtml()[(len(results['results'][-1]['title']) + 8) * -1:]
+        self.assertEqual(tested, f"""{test_result}</a></p>""")
+
+    def test_movie_popular_text(self):
+        results = apiRequests('/movie/popular')
+        list = MoviePopular()
+        list.query()
+        test_result = results['results'][-1]['title']
+        tested = list.getListText()[(len(results['results'][-1]['title'])) * -1:]
+        self.assertEqual(tested, test_result)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -14,6 +14,7 @@ You should have received a copy of the GNU Affero General  Public License
 along with tmdb-bot.  If not, see <https://www.gnu.org/licenses/>.
 '''
 import requests
+from html import escape
 
 
 class TmdbApi():
@@ -68,6 +69,7 @@ class TmdbApiSingle(TmdbApi):
                 return x
         return None
 
+
 class MoviePopular(TmdbApi):
     def __init__(self):
         super().__init__()
@@ -79,6 +81,28 @@ class MoviePopular(TmdbApi):
         self.length = result['total_results']
         self.list = result['results']
         return self.length
+
+    def getListHtml(self, length: int = None) -> str:
+        self.query()
+        html = ""
+        if length:
+            loop = length
+        else:
+            loop = self.length
+        for element in self.list[:loop]:
+            html += f"""<p><a href="https://www.themoviedb.org/movie/{str(element['id'])}">{escape(element['title'])}</a></p>"""
+        return html
+
+    def getListText(self, length: int = None) -> str:
+        self.query()
+        text = ""
+        if length:
+            loop = length
+        else:
+            loop = self.length
+        for element in self.list[:loop]:
+            text += element['title']
+        return text
 
 
 class Movie(TmdbApiSingle):
