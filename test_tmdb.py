@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 import unittest
-from tmdb.tmdb_api import Movie, TvShow
+import requests
+from tmdb.tmdb_api import Movie, TvShow, MoviePopular
 from tmdb.tmdb import TmdbBot, MessageConstructor
 from tmdb.database import Database
 from sqlalchemy import create_engine
+
+def apiRequests(command):
+    api_key = '51d75c00dc1502dc894b7773ec3e7a15'
+    base_url = "https://api.themoviedb.org/3/"
+    url = base_url + command.lstrip('/')
+    params={'api_key': api_key}
+    params.update({'language': 'en'})
+    return requests.get(url, params=params).json()
 
 
 class TestTmdbMethods(unittest.TestCase):
@@ -111,6 +120,10 @@ class TestTmdbMethods(unittest.TestCase):
         movie.search_title('Dune')
         self.assertEqual(movie.poster_url, "http://image.tmdb.org/t/p/w92/9HNZTw2D3cM1yA08FF5SeWEO9eX.jpg")
 
+    def test_movie_popular_length(self):
+        results = apiRequests('/movie/popular')
+        list = MoviePopular()
+        self.assertEqual(list.query(), results['total_results'])
 
 if __name__ == '__main__':
     unittest.main()

@@ -19,14 +19,7 @@ import requests
 class TmdbApi():
     def __init__(self):
         self.load_parameters()
-        self.title = None
-        self.id = None
-        self.poster_url = None
-        self.overview = None
-        self.web_url = None
-        self.vote_average = None
         self.language = 'en'
-
         self.valid = False
 
     def load_parameters(self):
@@ -46,10 +39,21 @@ class TmdbApi():
         params.update({'language': self.language})
         result = requests.get(url, params=params)
         self.valid = True
-        return result
+        return result.json()
 
     def set_language(self, language):
         self.language = language
+
+
+class TmdbApiSingle(TmdbApi):
+    def __init__(self):
+        super().__init__()
+        self.title = None
+        self.id = None
+        self.poster_url = None
+        self.overview = None
+        self.web_url = None
+        self.vote_average = None
 
     def get_image_binary(self):
         if self.poster_url:
@@ -64,8 +68,20 @@ class TmdbApi():
                 return x
         return None
 
+class MoviePopular(TmdbApi):
+    def __init__(self):
+        super().__init__()
+        self.list = []
+        self.length = 0
 
-class Movie(TmdbApi):
+    def query(self) -> int:
+        result = self.request('/movie/popular')
+        self.length = result['total_results']
+        self.list = result['results']
+        return self.length
+
+
+class Movie(TmdbApiSingle):
     def __init__(self):
         super().__init__()
 
@@ -74,15 +90,14 @@ class Movie(TmdbApi):
         payload['query'] = title
         if year:
             payload['year'] = year
-        result = self.request('search/movie', params=payload)
-        json = result.json()
+        json = self.request('search/movie', params=payload)
         if json['total_results'] > 0:
             movie_id = json['results'][0]['id']
             self.query_details(movie_id)
             return movie_id
 
     def query_details(self, id):
-        data = self.request('movie/' + str(id)).json()
+        data = self.request('movie/' + str(id))
         self.title = data['title']
         self.id = data['id']
         self.poster_url = self.base_url_poster + data['poster_path']
@@ -92,7 +107,7 @@ class Movie(TmdbApi):
         self.query_cast()
 
     def query_cast(self):
-        data = self.request('movie/' + str(self.id) + '/credits').json()
+        data = self.request('movie/' + str(self.id) + '/credits')
         self.cast = []
         for actor in data['cast']:
             self.cast.append(actor['name'])
@@ -101,22 +116,21 @@ class Movie(TmdbApi):
         return self.cast[:amount]
 
 
-class TvShow(TmdbApi):
+class TvShow(TmdbApiSingle):
     def __init__(self):
         super().__init__()
 
     def search_title(self, title):
         payload = {}
         payload['query'] = title
-        result = self.request('/search/tv', params=payload)
-        json = result.json()
+        json = self.request('/search/tv', params=payload)
         if json['total_results'] > 0:
             movie_id = json['results'][0]['id']
             self.query_details(movie_id)
             return movie_id
 
     def query_details(self, id):
-        data = self.request('tv/' + str(id)).json()
+        data = self.request('tv/' + str(id))
         self.title = data['name']
         self.id = data['id']
         self.poster_url = self.base_url_poster + data['poster_path']
@@ -126,7 +140,7 @@ class TvShow(TmdbApi):
         self.query_cast()
 
     def query_cast(self):
-        data = self.request('tv/' + str(self.id) + '/credits').json()
+        data = self.request('tv/' + str(self.id) + '/credits')
         self.cast = []
         for actor in data['cast']:
             self.cast.append(actor['name'])
