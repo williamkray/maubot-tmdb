@@ -15,35 +15,42 @@ along with tmdb-bot.  If not, see <https://www.gnu.org/licenses/>.
 '''
 import requests
 from html import escape
+import aiohttp, asyncio
 
 
 class TmdbApi():
     def __init__(self):
-        self.load_parameters()
+        self.session = aiohttp.ClientSession()
         self.language = 'en'
         self.valid = False
 
-    def load_parameters(self):
+    async def load_parameters(self):
         self.api_key = '51d75c00dc1502dc894b7773ec3e7a15'
         self.base_url = "https://api.themoviedb.org/3/"
-        result = requests.get(self.base_url + 'configuration', params=self.get_apikey()).json()
-        self.base_url_images = result['images']['base_url']
-        self.base_url_poster = self.base_url_images + result['images']['poster_sizes'][0]
-        self.poster_sizes = result['images']['poster_sizes']
+        async with self.session.get(self.base_url + 'configuration', params=self.get_apikey()) as resp:
+            result = await resp.json()
+            self.base_url_images = result['images']['base_url']
+            self.base_url_poster = self.base_url_images + result['images']['poster_sizes'][0]
+            self.poster_sizes = result['images']['poster_sizes']
 
     def get_apikey(self):
         return {'api_key': self.api_key}
 
-    def request(self, request_uri, params: dict = {}):
+    async def request(self, request_uri, params: dict = {}):
         url = self.base_url + request_uri.lstrip('/')
         params.update(self.get_apikey())
         params.update({'language': self.language})
-        result = requests.get(url, params=params)
-        self.valid = True
-        return result.json()
+        result = None
+        async with self.session.get(url, params=params) as resp:
+            result = await resp.json()
+            self.valid = True
+        return result
 
     def set_language(self, language):
         self.language = language
+
+    async def close_session(self):
+        await self.session.close()
 
 
 class TmdbApiSingle(TmdbApi):
@@ -109,29 +116,35 @@ class Movie(TmdbApiSingle):
     def __init__(self):
         super().__init__()
 
-    def search_title(self, title: str, year: int = None) -> int:
+    async def search_title(self, title: str, year: int = None) -> int:
         payload = {}
         payload['query'] = title
         if year:
             payload['year'] = year
-        json = self.request('search/movie', params=payload)
+        json = await self.request('search/movie', params=payload)
         if json['total_results'] > 0:
             movie_id = json['results'][0]['id']
-            self.query_details(movie_id)
+            #await asyncio.gather(
+            await self.query_details(movie_id)
+            await self.query_cast(movie_id)
+                #)
             return movie_id
 
-    def query_details(self, id):
-        data = self.request('movie/' + str(id))
+    async def query_details(self, id):
+        print('Get details')
+        data = await self.request('movie/' + str(id))
         self.title = data['title']
         self.id = data['id']
         self.poster_url = self.base_url_poster + data['poster_path']
         self.overview = data['overview']
         self.web_url = 'https://www.themoviedb.org/movie/' + str(self.id)
         self.vote_average = str(data['vote_average'])
-        self.query_cast()
+        print('Got details')
 
-    def query_cast(self):
-        data = self.request('movie/' + str(self.id) + '/credits')
+    async def query_cast(self, id):
+        print('Get Cast')
+        data = await self.request('movie/' + str(id) + '/credits')
+        print('Got Cast')
         self.cast = []
         for actor in data['cast']:
             self.cast.append(actor['name'])

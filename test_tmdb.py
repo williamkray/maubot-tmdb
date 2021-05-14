@@ -6,7 +6,7 @@ from tmdb.tmdb_api import Movie, TvShow, MoviePopular
 from tmdb.tmdb import TmdbBot, MessageConstructor
 from tmdb.database import Database
 from sqlalchemy import create_engine
-
+import time
 
 def apiRequests(command):
     api_key = '51d75c00dc1502dc894b7773ec3e7a15'
@@ -17,13 +17,17 @@ def apiRequests(command):
     return requests.get(url, params=params).json()
 
 
-class TestTmdbMethods(unittest.TestCase):
+class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
     # TMDB API
-    def test_search_item(self):
+    async def test_search_item(self):
+        start = time.time()
         movie = Movie()
-        id = movie.search_title('Breakfast Club')
+        await movie.load_parameters()
+        id = await movie.search_title('Breakfast Club')
         self.assertEqual(id, 2108)
-
+        print(time.time() - start)
+        await movie.close_session()
+'''
     def test_cast(self):
         movie = Movie()
         movie.search_title('Breakfast Club')
@@ -148,7 +152,7 @@ class TestTmdbMethods(unittest.TestCase):
         test_result = results['results'][-1]['title']
         tested = list.getListText()[(len(results['results'][-1]['title'])) * -1:]
         self.assertEqual(tested, test_result)
-
+'''
 
 if __name__ == '__main__':
     unittest.main()
