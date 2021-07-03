@@ -124,10 +124,10 @@ class Movie(TmdbApiSingle):
         json = await self.request('search/movie', params=payload)
         if json['total_results'] > 0:
             movie_id = json['results'][0]['id']
-            #await asyncio.gather(
-            await self.query_details(movie_id)
-            await self.query_cast(movie_id)
-                #)
+            await asyncio.gather(
+                self.query_details(movie_id),
+                self.query_cast(movie_id)
+                )
             return movie_id
 
     async def query_details(self, id):
