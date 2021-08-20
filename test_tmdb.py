@@ -102,7 +102,7 @@ class TestTmdbMethods(unittest.TestCase):
         self.assertEqual(movie.base_url_poster, f"{movie.base_url_images}w500")
         size = movie.set_poster_size("w666")
         self.assertEqual(size, None)
-        
+
     def test_year_no_y(self):
         movie = Movie()
         id = movie.search_title('infinite 2021')
