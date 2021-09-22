@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import unittest
-import requests
 from html import escape
 from tmdb.tmdb_api import Movie, TvShow, MoviePopular
 from tmdb.tmdb import TmdbBot, MessageConstructor
