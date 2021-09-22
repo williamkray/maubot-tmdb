@@ -13,9 +13,9 @@ GNU Affero General  Public License for more details.
 You should have received a copy of the GNU Affero General  Public License
 along with tmdb-bot.  If not, see <https://www.gnu.org/licenses/>.
 '''
-import requests
 from html import escape
-import aiohttp, asyncio
+import aiohttp
+import asyncio
 
 
 class TmdbApi():
@@ -65,9 +65,9 @@ class TmdbApiSingle(TmdbApi):
 
     def get_image_binary(self):
         if self.poster_url:
-            return requests.get(self.poster_url).content
-        else:
-            return None
+            async with self.session.get(self.poster_url) as resp:
+                return await resp.json()
+        return None
 
     def set_poster_size(self, size):
         for x in self.poster_sizes:
@@ -126,8 +126,7 @@ class Movie(TmdbApiSingle):
             movie_id = json['results'][0]['id']
             await asyncio.gather(
                 self.query_details(movie_id),
-                self.query_cast(movie_id)
-                )
+                self.query_cast(movie_id))
             return movie_id
 
     async def query_details(self, id):
