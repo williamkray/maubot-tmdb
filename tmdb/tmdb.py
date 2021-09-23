@@ -57,6 +57,7 @@ class TmdbBot(Plugin):
     async def start(self) -> None:
         await super().start()
         self.db = Database(self.database)
+        self.api = None
 
 #    async def send_movie_info(self, evt: MessageEvent, movie) -> None:
 #        mxc_uri = await self.client.upload_media(data=movie.get_image_binary())
@@ -136,14 +137,19 @@ class TmdbBot(Plugin):
             await self.send_image(evt, movie.title, movie.get_image_binary())
 
     async def init_movie(self):
-        movie = Movie()
-        await movie.load_parameters()
-        return movie
+        self.api = Movie()
+        await self.api.load_parameters()
+        return self.api
 
     async def init_tvshow(self):
         show = TvShow()
         await show.load_parameters()
         return show
+
+    async def init_moviepopular(self):
+        movie = MoviePopular()
+        await movie.load_parameters()
+        return movie
 
     async def movie_id(self, evt: MessageEvent, message: str = "") -> None:
         movie = await self.init_movie()
@@ -160,12 +166,14 @@ class TmdbBot(Plugin):
         await self.movie_id(evt, message)
 
     async def movie_popular(self, evt: MessageEvent, message: str = "") -> None:
-        popular = MoviePopular()
+        popular = await self.init_moviepopular()
         language = self.db.get_language(evt.sender)
         if language:
             popular.set_language(language)
         length = 5
-        await self.send_html_message(evt, popular.getListText(length), popular.getListHtml(length))
+        text = await popular.getListText(length)
+        html = await popular.getListHtml(length)
+        await self.send_html_message(evt, text, html)
 
     @command.new("movie-search", help="Movie lookup by Title")
     @command.argument("message", pass_raw=True, required=True)
@@ -225,15 +233,15 @@ class TmdbBot(Plugin):
         await self.tvshow_search(evt, message)
 
     async def movie_search(self, evt: MessageEvent, message: str = "") -> None:
-        movie = await self.init_movie()
-        self.poster_size(evt, movie)
+        await self.init_movie()
+        self.poster_size(evt, self.api)
         language = self.db.get_language(evt.sender)
         if language:
-            movie.set_language(language)
+            self.api.set_language(language)
         title, year = self.split_title_year(message)
-        await movie.search_title(title, year)
-        if movie.valid:
-            await self.send_movie_info(evt, movie)
+        await self.api.search_title(title, year)
+        if self.api.valid:
+            await self.send_movie_info(evt, self.api)
         else:
             content = TextMessageEventContent(
                 msgtype=MessageType.NOTICE, format=Format.HTML,
@@ -276,3 +284,5 @@ class TmdbBot(Plugin):
                 await self.send_help(evt)
         else:
             await self.send_help(evt)
+        if self.api:
+            self.api.close_session()
