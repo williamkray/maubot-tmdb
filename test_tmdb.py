@@ -92,7 +92,7 @@ class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
         await movie.close_session()
 
     def test_split_year(self):
-        tmdb = TmdbBot("", "", "", "", "", "", "", "", "")
+        tmdb = TmdbBot("", "", "", "", "", "", "", "", "", "")
         title, year = tmdb.split_title_year('Dune')
         self.assertEqual('Dune', title)
         self.assertEqual(None, year)
