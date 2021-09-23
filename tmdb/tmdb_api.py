@@ -59,15 +59,20 @@ class TmdbApiSingle(TmdbApi):
         self.title = None
         self.id = None
         self.poster_url = None
+        self.poster_binary = None
         self.overview = None
         self.web_url = None
         self.vote_average = None
 
     def get_image_binary(self):
+        return self.poster_binary
+
+    async def query_image_binary(self):
         if self.poster_url:
             async with self.session.get(self.poster_url) as resp:
-                return await resp.json()
-        return None
+                self.poster_binary = await resp.read()
+        else:
+            self.poster_binary = None
 
     def set_poster_size(self, size):
         for x in self.poster_sizes:
@@ -124,13 +129,13 @@ class Movie(TmdbApiSingle):
         json = await self.request('search/movie', params=payload)
         if json['total_results'] > 0:
             movie_id = json['results'][0]['id']
+            await self.query_details(movie_id)
             await asyncio.gather(
-                self.query_details(movie_id),
-                self.query_cast(movie_id))
+                self.query_cast(movie_id),
+                self.query_image_binary())
             return movie_id
 
     async def query_details(self, id):
-        print('Get details')
         data = await self.request('movie/' + str(id))
         self.title = data['title']
         self.id = data['id']
@@ -138,12 +143,9 @@ class Movie(TmdbApiSingle):
         self.overview = data['overview']
         self.web_url = 'https://www.themoviedb.org/movie/' + str(self.id)
         self.vote_average = str(data['vote_average'])
-        print('Got details')
 
     async def query_cast(self, id):
-        print('Get Cast')
         data = await self.request('movie/' + str(id) + '/credits')
-        print('Got Cast')
         self.cast = []
         for actor in data['cast']:
             self.cast.append(actor['name'])
@@ -156,27 +158,29 @@ class TvShow(TmdbApiSingle):
     def __init__(self):
         super().__init__()
 
-    def search_title(self, title):
+    async def search_title(self, title):
         payload = {}
         payload['query'] = title
-        json = self.request('/search/tv', params=payload)
+        json = await self.request('/search/tv', params=payload)
         if json['total_results'] > 0:
             movie_id = json['results'][0]['id']
-            self.query_details(movie_id)
+            await self.query_details(movie_id)
+            await asyncio.gather(
+                self.query_cast(),
+                self.query_image_binary())
             return movie_id
 
-    def query_details(self, id):
-        data = self.request('tv/' + str(id))
+    async def query_details(self, id):
+        data = await self.request('tv/' + str(id))
         self.title = data['name']
         self.id = data['id']
         self.poster_url = self.base_url_poster + data['poster_path']
         self.overview = data['overview']
         self.web_url = 'https://www.themoviedb.org/tv/' + str(self.id)
         self.vote_average = str(data['vote_average'])
-        self.query_cast()
 
-    def query_cast(self):
-        data = self.request('tv/' + str(self.id) + '/credits')
+    async def query_cast(self):
+        data = await self.request('tv/' + str(self.id) + '/credits')
         self.cast = []
         for actor in data['cast']:
             self.cast.append(actor['name'])

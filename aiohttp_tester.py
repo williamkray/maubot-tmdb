@@ -8,7 +8,7 @@ async def test():
     movie = Movie()
     await movie.load_parameters()
     id = await movie.search_title('Breakfast Club')
-    print("ID of Breakfast Club " + id)
+    print("ID of Breakfast Club " + str(id))
     print(time.time() - start)
     await movie.close_session()
 
