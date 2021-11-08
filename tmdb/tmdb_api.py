@@ -88,14 +88,13 @@ class MoviePopular(TmdbApi):
         self.list = []
         self.length = 0
 
-    def query(self) -> int:
-        result = self.request('/movie/popular')
+    async def query(self) -> int:
+        result = await self.request('/movie/popular')
         self.length = result['total_results']
         self.list = result['results']
         return self.length
 
     def getListHtml(self, length: int = None) -> str:
-        self.query()
         html = ""
         if length:
             loop = length
@@ -106,7 +105,6 @@ class MoviePopular(TmdbApi):
         return html
 
     def getListText(self, length: int = None) -> str:
-        self.query()
         text = ""
         if length:
             loop = length

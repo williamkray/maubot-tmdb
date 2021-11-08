@@ -161,11 +161,15 @@ class TmdbBot(Plugin):
 
     async def movie_popular(self, evt: MessageEvent, message: str = "") -> None:
         popular = MoviePopular()
+        await popular.load_parameters()
         language = self.db.get_language(evt.sender)
         if language:
             popular.set_language(language)
         length = 5
-        await self.send_html_message(evt, popular.getListText(length), popular.getListHtml(length))
+        await popular.query()
+        text = popular.getListText(length)
+        html = popular.getListHtml(length)
+        await self.send_html_message(evt, text, html)
 
     @command.new("movie-search", help="Movie lookup by Title")
     @command.argument("message", pass_raw=True, required=True)
