@@ -28,6 +28,14 @@ class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(id, 2108)
         await movie.close_session()
 
+    async def test_vote(self):
+        movie = Movie()
+        await movie.load_parameters()
+        await movie.search_title('Dune')
+        vote = movie.vote_average
+        self.assertEqual(vote, 8.0)
+        await movie.close_session()
+
     async def test_cast(self):
         movie = Movie()
         await movie.load_parameters()
@@ -176,6 +184,7 @@ class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
         tested = tested[(len(results['results'][-1]['title'])) * -1:]
         self.assertEqual(tested, test_result)
         await list.close_session()
+
 
 
 if __name__ == '__main__':

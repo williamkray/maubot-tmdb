@@ -140,7 +140,7 @@ class Movie(TmdbApiSingle):
         self.poster_url = self.base_url_poster + data['poster_path']
         self.overview = data['overview']
         self.web_url = 'https://www.themoviedb.org/movie/' + str(self.id)
-        self.vote_average = str(data['vote_average'])
+        self.vote_average = data['vote_average']
 
     async def query_cast(self, id):
         data = await self.request('movie/' + str(id) + '/credits')
@@ -175,7 +175,7 @@ class TvShow(TmdbApiSingle):
         self.poster_url = self.base_url_poster + data['poster_path']
         self.overview = data['overview']
         self.web_url = 'https://www.themoviedb.org/tv/' + str(self.id)
-        self.vote_average = str(data['vote_average'])
+        self.vote_average = data['vote_average']
 
     async def query_cast(self):
         data = await self.request('tv/' + str(self.id) + '/credits')

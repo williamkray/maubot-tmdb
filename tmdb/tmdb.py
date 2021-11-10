@@ -44,7 +44,7 @@ class MessageConstructor():
         return cast[:-2]
 
     def construct_html_message(self) -> str:
-        html_message = f"""<p><a href="{self.movie.web_url}"><b>{escape(self.movie.title)}</b></a></p>
+        html_message = f"""<p><a href="{self.movie.web_url}"><b>{escape(self.movie.title)}</b></a> - {str(int(self.movie.vote_average*10))}%</p>
                            <p>{escape(self.movie.overview)[:self.overview_length]}{self.three_dotts()}</p>
                            <p>{self.cast()}</p>
                            <p>Taken from www.themoviedb.org</p>"""
