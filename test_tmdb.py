@@ -26,6 +26,7 @@ class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
         await movie.load_parameters()
         id = await movie.search_title('Breakfast Club')
         self.assertEqual(id, 2108)
+        self.assertEqual(movie.valid, True)
         await movie.close_session()
 
     async def test_vote(self):
@@ -88,6 +89,7 @@ class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
         id = await movie.search_title('Breakfast Club 2019')
         self.assertEqual(id, None)
         self.assertEqual(None, movie.title)
+        self.assertEqual(movie.valid, False)
         await movie.close_session()
 
     async def test_search_year(self):
@@ -117,6 +119,13 @@ class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
         size = movie.set_poster_size("w666")
         self.assertEqual(size, None)
         await movie.close_session()
+
+    async def test_year_no_y(self):
+        movie = Movie()
+        await movie.load_parameters()
+        id = await movie.search_title('infinite 2021')
+        self.assertEqual(id, None)
+        self.assertEqual(movie.valid, False)
 
     # TV Shows
     async def test_search_tvshow(self):
@@ -161,17 +170,6 @@ class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
         await list.load_parameters()
         await list.query()
         self.assertEqual(list.list[2]['id'], results['results'][2]['id'])
-        await list.close_session()
-
-    async def test_movie_popular_html(self):
-        results = await apiRequests('/movie/popular')
-        list = MoviePopular()
-        await list.load_parameters()
-        await list.query()
-        test_result = escape(results['results'][-1]['title'])
-        tested = list.getListHtml()
-        tested = tested[(len(results['results'][-1]['title']) + 8) * -1:]
-        self.assertEqual(tested, f"""{test_result}</a></p>""")
         await list.close_session()
 
     async def test_movie_popular_text(self):

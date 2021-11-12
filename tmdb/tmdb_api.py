@@ -132,10 +132,15 @@ class Movie(TmdbApiSingle):
                 self.query_cast(movie_id),
                 self.query_image_binary())
             return movie_id
+        else:
+            self.valid = False
+            return None
 
     async def query_details(self, id):
         data = await self.request('movie/' + str(id))
         self.title = data['title']
+        if not self.title:
+            self.valid = False
         self.id = data['id']
         self.poster_url = self.base_url_poster + data['poster_path']
         self.overview = data['overview']
@@ -167,10 +172,15 @@ class TvShow(TmdbApiSingle):
                 self.query_cast(),
                 self.query_image_binary())
             return movie_id
+        else:
+            self.valid = False
+            return None
 
     async def query_details(self, id):
         data = await self.request('tv/' + str(id))
         self.title = data['name']
+        if not self.title:
+            self.valid = False
         self.id = data['id']
         self.poster_url = self.base_url_poster + data['poster_path']
         self.overview = data['overview']
