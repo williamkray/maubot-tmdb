@@ -52,6 +52,13 @@ class TmdbApi():
     async def close_session(self):
         await self.session.close()
 
+    def set_poster_size(self, size):
+        for x in self.poster_sizes:
+            if x == size:
+                self.base_url_poster = self.base_url_images + x
+                return x
+        return None
+
 
 class TmdbApiSingle(TmdbApi):
     def __init__(self):
@@ -74,13 +81,6 @@ class TmdbApiSingle(TmdbApi):
         else:
             self.poster_binary = None
 
-    def set_poster_size(self, size):
-        for x in self.poster_sizes:
-            if x == size:
-                self.base_url_poster = self.base_url_images + x
-                return x
-        return None
-
 
 class MoviePopular(TmdbApi):
     def __init__(self):
@@ -100,8 +100,10 @@ class MoviePopular(TmdbApi):
             loop = length
         else:
             loop = self.length
+        id = 1
         for element in self.list[:loop]:
-            html += f"""<p><a href="https://www.themoviedb.org/movie/{str(element['id'])}">{escape(element['title'])}</a></p>"""
+            html += f"""<p>{str(id)} - <a href="https://www.themoviedb.org/movie/{str(element['id'])}">{escape(element['title'])}</a> - {str(int(element['vote_average']*10))}%</p>"""
+            id += 1
         return html
 
     def getListText(self, length: int = None) -> str:
@@ -114,10 +116,32 @@ class MoviePopular(TmdbApi):
             text += element['title']
         return text
 
+    async def getMovieByNumber(self, number):
+        movie = Movie()
+        await movie.load_parameters()
+        movie.base_url_poster = self.base_url_poster
+        item = self.list[int(number) - 1]
+        await movie.setData(item)
+        return movie
+
 
 class Movie(TmdbApiSingle):
     def __init__(self):
         super().__init__()
+
+    async def setData(self, data):
+        self.title = data['title']
+        if not self.title:
+            self.valid = False
+        self.id = data['id']
+        self.poster_url = self.base_url_poster + data['poster_path']
+        self.overview = data['overview']
+        self.web_url = 'https://www.themoviedb.org/movie/' + str(self.id)
+        self.vote_average = data['vote_average']
+        await asyncio.gather(
+            self.query_cast(self.id),
+            self.query_image_binary())
+        return self.id
 
     async def search_title(self, title: str, year: int = None) -> int:
         payload = {}

@@ -74,7 +74,7 @@ class TmdbBot(Plugin):
 
     async def send_help(self, evt: MessageEvent) -> None:
         html = """<p>Use <b>!tmdb movie {title} [y:{release year}]</b> to get movie detail based on the given title.</p>
-                  <p>Use <b>!tmdb popular</b> to get most popular movies.</p>
+                  <p>Use <b>!tmdb popular [{rating}]</b> to get most popular movies. Get details about any one movie in the list by adding the {rating}.</p>
                   <p>Use <b>!tmdb language {language}</b> to set your prefered language.</p>
                   <p>Use <b>!tmdb poster_size [{size}]</b> to set your prefered poster size. With empty {size} all available sizes are listed.</p>
                   <p>Use <b>!tmdb tvshow {title}</b> to get detail about a tv show based on the given title.</p>"""
@@ -151,14 +151,24 @@ class TmdbBot(Plugin):
     async def movie_popular(self, evt: MessageEvent, message: str = "") -> None:
         popular = await self.init_moviepopular()
         language = self.db.get_language(evt.sender)
+        self.poster_size(evt, popular)
         if language:
             popular.set_language(language)
         length = 5
 
         await popular.query()
-        text = popular.getListText(length)
-        html = popular.getListHtml(length)
-        await self.send_html_message(evt, text, html)
+
+        m = re.search(r'([1-5])', message)
+        if m:
+            number = m.group(1)
+            movie = await popular.getMovieByNumber(number)
+            if language:
+                movie.set_language(language)
+            await self.send_movie_info(evt, movie)
+        else:
+            text = popular.getListText(length)
+            html = popular.getListHtml(length)
+            await self.send_html_message(evt, text, html)
 
     @command.new("movie-search", help="Movie lookup by Title")
     @command.argument("message", pass_raw=True, required=True)
