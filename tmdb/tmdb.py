@@ -74,10 +74,10 @@ class TmdbBot(Plugin):
 
     async def send_help(self, evt: MessageEvent) -> None:
         html = """<p>Use <b>!tmdb movie {title} [y:{release year}]</b> to get movie detail based on the given title.</p>
+                  <p>Use <b>!tmdb tvshow {title}</b> to get detail about a tv show based on the given title.</p>
                   <p>Use <b>!tmdb popular [{rating}]</b> to get most popular movies. Get details about any one movie in the list by adding the {rating}.</p>
                   <p>Use <b>!tmdb language {language}</b> to set your prefered language.</p>
-                  <p>Use <b>!tmdb poster_size [{size}]</b> to set your prefered poster size. With empty {size} all available sizes are listed.</p>
-                  <p>Use <b>!tmdb tvshow {title}</b> to get detail about a tv show based on the given title.</p>"""
+                  <p>Use <b>!tmdb poster_size [{size}]</b> to set your prefered poster size. With empty {size} all available sizes are listed.</p>"""
         content = TextMessageEventContent(
             msgtype=MessageType.TEXT, format=Format.HTML,
             body="Help for TMDB Bot",
