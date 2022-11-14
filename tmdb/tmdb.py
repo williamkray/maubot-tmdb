@@ -267,4 +267,4 @@ class TmdbBot(Plugin):
         else:
             await self.send_help(evt)
         if self.api:
-            self.api.close_session()
+            await self.api.close_session()
