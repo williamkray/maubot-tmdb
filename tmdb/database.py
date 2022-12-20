@@ -14,7 +14,8 @@ You should have received a copy of the GNU Affero General  Public License
 along with tmdb-bot.  If not, see <https://www.gnu.org/licenses/>.
 '''
 
-from sqlalchemy import (Column, String, Integer, Table, MetaData, select)
+from time import time
+from sqlalchemy import (Column, String, Integer, Table, MetaData, select, Float)
 from sqlalchemy.engine.base import Engine
 
 
@@ -34,7 +35,25 @@ class Database:
                                       Column("id", Integer, primary_key=True, autoincrement=True),
                                       Column("user_id", String(255), nullable=False),
                                       Column("size", String(255), nullable=False),)
+        self.tmdb_messages = Table("tmdb_messages", meta,
+                                      Column("timestamp", Float, primary_key=True),
+                                      Column("event_id", String(64), nullable=False),
+                                      Column("result_json", String(255), nullable=False),)
         meta.create_all(db)
+
+    def set_message(self, event_id, result_json):
+        with self.db.begin() as tx:
+            timestamp = time()
+            tx.execute(self.tmdb_messages.insert().values(timestamp=timestamp, event_id=event_id, result_json=result_json))
+
+    def get_message(self, event_id):
+        rows = self.db.execute(select([self.tmdb_messages.c.result_json])
+                               .where(self.tmdb_messages.c.event_id == event_id))
+        row = rows.fetchone()
+        if row:
+            return row['result_json']
+        else:
+            return None
 
     def set_language(self, user_id, language):
         with self.db.begin() as tx:

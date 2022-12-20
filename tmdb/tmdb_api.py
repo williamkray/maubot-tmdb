@@ -116,6 +116,18 @@ class MoviePopular(TmdbApi):
             text += element['title']
         return text
 
+    def getDict(self, length: int = None) -> str:
+        result = {}
+        if length:
+            loop = length
+        else:
+            loop = self.length
+        id = 1
+        for element in self.list[:loop]:
+            result[id] = str(element['id'])
+            id += 1
+        return result
+
     async def getMovieByNumber(self, number):
         movie = Movie()
         await movie.load_parameters()
@@ -159,6 +171,13 @@ class Movie(TmdbApiSingle):
         else:
             self.valid = False
             return None
+
+    async def search_id(self, id):
+        await self.query_details(id)
+        await asyncio.gather(
+                self.query_cast(id),
+                self.query_image_binary())
+        return id
 
     async def query_details(self, id):
         data = await self.request('movie/' + str(id))

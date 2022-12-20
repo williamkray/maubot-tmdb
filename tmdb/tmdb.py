@@ -15,11 +15,12 @@ along with tmdb-bot.  If not, see <https://www.gnu.org/licenses/>.
 '''
 from html import escape
 import re
+import json
 
-from mautrix.types import TextMessageEventContent, MediaMessageEventContent, MessageType, Format, ImageInfo
+from mautrix.types import TextMessageEventContent, MediaMessageEventContent, MessageType, Format, ImageInfo, EventType
 
 from maubot import Plugin, MessageEvent
-from maubot.handlers import command
+from maubot.handlers import command, event
 
 from tmdb.tmdb_api import TmdbApi, Movie, TvShow, MoviePopular
 from tmdb.database import Database
@@ -59,18 +60,21 @@ class TmdbBot(Plugin):
         self.db = Database(self.database)
         self.api = None
 
-    async def send_html_message(self, evt: MessageEvent, text_message: str, html_message: str) -> None:
+    async def send_html_message(self, evt: MessageEvent, text_message: str, html_message: str, data = None) -> None:
         content = TextMessageEventContent(
             msgtype=MessageType.TEXT, format=Format.HTML,
             body=f"{text_message}",
             formatted_body=f"{html_message}")
-        await evt.respond(content)
+        event_id = await evt.respond(content)
+        if data:
+            self.db.set_message(event_id, json.dumps(data))
 
     async def send_notice(self, evt: MessageEvent, message: str = "") -> None:
         content = TextMessageEventContent(
             msgtype=MessageType.NOTICE, format=Format.HTML,
             body=message)
-        await evt.respond(content)
+        event_id = await evt.respond(content)
+        self.db.set_message(event_id, '{ 1:"Notice"}')
 
     async def send_help(self, evt: MessageEvent) -> None:
         html = """<p>Use <b>!tmdb movie {title} [y:{release year}]</b> to get movie detail based on the given title.</p>
@@ -168,7 +172,8 @@ class TmdbBot(Plugin):
         else:
             text = popular.getListText(length)
             html = popular.getListHtml(length)
-            await self.send_html_message(evt, text, html)
+            results = popular.getDict(length)
+            await self.send_html_message(evt, text, html, results)
 
     @command.new("movie-search", help="Movie lookup by Title")
     @command.argument("message", pass_raw=True, required=True)
@@ -268,3 +273,23 @@ class TmdbBot(Plugin):
             await self.send_help(evt)
         if self.api:
             await self.api.close_session()
+
+    @event.on(EventType.ROOM_MESSAGE)
+    async def handle_reply(self, evt: MessageEvent) -> None:
+        reply_to = evt.content.get_reply_to()
+        if reply_to:
+            self.log.info(f"{evt.event_id} received. Reply to {evt.content.get_reply_to()}")
+            result_json = self.db.get_message(reply_to)
+            if result_json:
+                requ = int(evt.content.body)
+                if requ > 0:
+                    populars = json.loads(result_json)
+                    if str(requ) in populars:
+                        await self.init_movie()
+                        await self.api.search_id(populars[str(requ)])
+                        await self.send_movie_info(evt, self.api)
+                #await self.movie_popular(evt, evt.content.body)
+            else:
+                self.log.info(f"Not in reply to a known message")
+        else:
+            self.log.info(f"No reply")
