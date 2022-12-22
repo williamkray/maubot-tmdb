@@ -36,9 +36,9 @@ class Database:
                                       Column("user_id", String(255), nullable=False),
                                       Column("size", String(255), nullable=False),)
         self.tmdb_messages = Table("tmdb_messages", meta,
-                                      Column("timestamp", Float, primary_key=True),
-                                      Column("event_id", String(64), nullable=False),
-                                      Column("result_json", String(255), nullable=False),)
+                                   Column("timestamp", Float, primary_key=True),
+                                   Column("event_id", String(64), nullable=False),
+                                   Column("result_json", String(255), nullable=False),)
         meta.create_all(db)
 
     def set_message(self, event_id, result_json):

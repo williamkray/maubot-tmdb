@@ -60,7 +60,7 @@ class TmdbBot(Plugin):
         self.db = Database(self.database)
         self.api = None
 
-    async def send_html_message(self, evt: MessageEvent, text_message: str, html_message: str, data = None) -> None:
+    async def send_html_message(self, evt: MessageEvent, text_message: str, html_message: str, data=None) -> None:
         content = TextMessageEventContent(
             msgtype=MessageType.TEXT, format=Format.HTML,
             body=f"{text_message}",
@@ -290,6 +290,6 @@ class TmdbBot(Plugin):
                         await self.api.search_id(populars[str(requ)])
                         await self.send_movie_info(evt, self.api)
             else:
-                self.log.info(f"Not in reply to a known message")
+                self.log.info("Not in reply to a known message")
         else:
-            self.log.info(f"No reply")
+            self.log.info("No reply")

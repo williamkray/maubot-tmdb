@@ -175,8 +175,8 @@ class Movie(TmdbApiSingle):
     async def search_id(self, id):
         await self.query_details(id)
         await asyncio.gather(
-                self.query_cast(id),
-                self.query_image_binary())
+            self.query_cast(id),
+            self.query_image_binary())
         return id
 
     async def query_details(self, id):
