@@ -34,7 +34,7 @@ class TestTmdbMethods(unittest.IsolatedAsyncioTestCase):
         await movie.load_parameters()
         await movie.search_title('Dune')
         vote = movie.vote_average
-        self.assertEqual(vote, 7.845)
+        self.assertEqual(vote, 7.828)
         await movie.close_session()
 
     async def test_cast(self):

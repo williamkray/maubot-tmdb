@@ -73,8 +73,7 @@ class TmdbBot(Plugin):
         content = TextMessageEventContent(
             msgtype=MessageType.NOTICE, format=Format.HTML,
             body=message)
-        event_id = await evt.respond(content)
-        self.db.set_message(event_id, '{ 1:"Notice"}')
+        await evt.respond(content)
 
     async def send_help(self, evt: MessageEvent) -> None:
         html = """<p>Use <b>!tmdb movie {title} [y:{release year}]</b> to get movie detail based on the given title.</p>
@@ -171,7 +170,9 @@ class TmdbBot(Plugin):
             await self.send_movie_info(evt, movie)
         else:
             text = popular.getListText(length)
-            html = popular.getListHtml(length)
+            html = '<p><b>Currently most popular at <a href="https://www.themoviedb.org">www.themoviedb.org</a>:</b></p>'
+            html += popular.getListHtml(length)
+            html += '<p>For details reply to this message with the ranking number from this list</p>'
             results = popular.getDict(length)
             await self.send_html_message(evt, text, html, results)
 
@@ -288,7 +289,6 @@ class TmdbBot(Plugin):
                         await self.init_movie()
                         await self.api.search_id(populars[str(requ)])
                         await self.send_movie_info(evt, self.api)
-                #await self.movie_popular(evt, evt.content.body)
             else:
                 self.log.info(f"Not in reply to a known message")
         else:
