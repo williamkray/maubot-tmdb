@@ -148,7 +148,33 @@ class TmdbBot(Plugin):
         await movie.query_details(message)
         await self.send_movie_info(evt, movie)
 
-    @command.new("movie-id", help="Movie lookup by id")
+    @command.new("tmdb", help="Look up movies and tv-shows on TheMovieDB.org")
+    @command.argument("message", pass_raw=True, required=True)
+    async def command_dispatcher(self, evt: MessageEvent, message: str = "") -> None:
+        m = re.search(r'^([^\s]*)\s*(.*)', message)
+        if m:
+            command = m.group(1)
+            parameters = m.group(2)
+            if command.lower() == 'help':
+                await self.send_help(evt)
+            elif command.lower() == 'movie':
+                await self.movie_search(evt, parameters)
+            elif command.lower() == 'popular':
+                await self.movie_popular(evt, parameters)
+            elif command.lower() == 'language':
+                await self.movie_language(evt, parameters)
+            elif command.lower() == 'poster_size':
+                await self.set_poster_size(evt, parameters)
+            elif command.lower() == 'tvshow':
+                await self.tvshow_search(evt, parameters)
+            else:
+                await self.send_help(evt)
+        else:
+            await self.send_help(evt)
+        if self.api:
+            await self.api.close_session()
+
+    @command_dispatcher.subcommand("movie-id", help="Movie lookup by id")
     @command.argument("message", pass_raw=True, required=True)
     async def command_movie_id(self, evt: MessageEvent, message: str = "") -> None:
         await self.movie_id(evt, message)
@@ -178,7 +204,7 @@ class TmdbBot(Plugin):
             results = popular.getDict(length)
             await self.send_html_message(evt, text, html, results)
 
-    @command.new("movie-search", help="Movie lookup by Title")
+    @command_dispatcher.subcommand("movie-search", help="Movie lookup by Title")
     @command.argument("message", pass_raw=True, required=True)
     async def command_movie_search(self, evt: MessageEvent, message: str = "") -> None:
         await self.movie_search(evt, message)
@@ -205,16 +231,16 @@ class TmdbBot(Plugin):
         else:
             await self.send_notice(evt, f"Valid sizes are {poster_sizes}.")
 
-    @command.new("movie-language", help="Set language for lookup")
+    @command_dispatcher.subcommand("movie-language", help="Set language for lookup")
     @command.argument("message", pass_raw=True, required=True)
     async def command_movie_language(self, evt: MessageEvent, message: str = "") -> None:
         await self.movie_language(evt, message)
 
-    @command.new("movie-help", help="Help for TMDB Bot")
+    @command_dispatcher.subcommand("movie-help", help="Help for TMDB Bot")
     async def movie_help(self, evt: MessageEvent, message: str = "") -> None:
         await self.send_help(evt)
 
-    @command.new("tvshow-help", help="Help for TMDB Bot")
+    @command_dispatcher.subcommand("tvshow-help", help="Help for TMDB Bot")
     async def tvshow_help(self, evt: MessageEvent, message: str = "") -> None:
         await self.send_help(evt)
 
@@ -230,7 +256,7 @@ class TmdbBot(Plugin):
         else:
             await self.send_notice(evt, "No tv show found!")
 
-    @command.new("tvshow-search", help="TV Show lookup by Title")
+    @command_dispatcher.subcommand("tvshow-search", help="TV Show lookup by Title")
     @command.argument("message", pass_raw=True, required=True)
     async def command_tvshow_search(self, evt: MessageEvent, message: str = "") -> None:
         await self.tvshow_search(evt, message)
@@ -251,7 +277,7 @@ class TmdbBot(Plugin):
                 body="No movie found!")
             await evt.respond(content)
 
-    @command.new("tmdb", help="TMDB Bot")
+    @command.new("tmdb", help="Look up movies and tv-shows on TheMovieDB.org")
     @command.argument("message", pass_raw=True, required=True)
     async def command_dispatcher(self, evt: MessageEvent, message: str = "") -> None:
         m = re.search(r'^([^\s]*)\s*(.*)', message)
